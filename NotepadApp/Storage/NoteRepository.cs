@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NotepadApp.Models;
 
@@ -34,13 +35,36 @@ namespace NotepadApp.Storage
 
         public string StoragePath { get { return _store.FilePath; } }
 
+        /// <summary>
+        /// Kayıt dosyası açılışta okunamadıysa (kilitli, izin yok, disk hatası) true.
+        /// Bu durumda bellekteki liste dosyadaki notları içermez; diske yazmak onları
+        /// silmek demek olur. Bu yüzden başarılı bir Load/ImportFrom'a kadar kayıt yapılmaz.
+        /// </summary>
+        public bool SaveBlocked { get; private set; }
+
         /// <summary>Not listesi değiştiğinde tetiklenir.</summary>
         public event EventHandler NotesChanged;
 
         /// <summary>Dosyadan yükler. Dosya yoksa boş liste ile başlar.</summary>
         public LoadResult Load()
         {
-            LoadResult result = _store.Load();
+            LoadResult result;
+            try
+            {
+                result = _store.Load();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                // Dosya var ama okunamadı: boş listeyle devam edilir, fakat bu liste
+                // asıl dosyanın üzerine yazılmamalı (yoksa tüm eski notlar kaybolur).
+                SaveBlocked = true;
+                _notes.Clear();
+                HasUnsavedChanges = false;
+                OnChanged();
+                throw;
+            }
+
+            SaveBlocked = false;
             _notes.Clear();
             _notes.AddRange(result.Notes);
             HasUnsavedChanges = false;
@@ -50,6 +74,13 @@ namespace NotepadApp.Storage
 
         public void Save()
         {
+            if (SaveBlocked)
+                throw new IOException(
+                    "Notlar açılışta dosyadan okunamadığı için diske kayıt kapatıldı; aksi halde " +
+                    _store.FilePath + " dosyasındaki eski notların üzerine yazılırdı.\n\n" +
+                    "Yeni notlarınızı korumak için Dosya > Yedekle ile başka bir dosyaya kaydedin, " +
+                    "sonra dosyayı kullanan programı (OneDrive, antivirüs...) kapatıp uygulamayı yeniden başlatın.");
+
             _store.Save(_notes);
             LastSavedAt = DateTime.Now;
             HasUnsavedChanges = false;
@@ -61,6 +92,7 @@ namespace NotepadApp.Storage
             LoadResult result = new JsonNoteStore(path).Load();
             if (result.Status == LoadStatus.Ok)
             {
+                SaveBlocked = false;   // kullanıcı mevcut notların yerine bunları açıkça seçti
                 _notes.Clear();
                 _notes.AddRange(result.Notes);
                 PersistIfNeeded();
@@ -136,7 +168,7 @@ namespace NotepadApp.Storage
 
         private void PersistIfNeeded()
         {
-            if (AutoSave) Save();
+            if (AutoSave && !SaveBlocked) Save();
             else HasUnsavedChanges = true;
         }
 

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    NuGet paketi kullanmayan küçük test projesi.
+    Not modeli ve depolama katmanı WinForms'a bağlı olmadığı için doğrudan
+    buraya bağlanarak (Link) derlenir; böylece testler Windows'suz da çalışır:
+      dotnet run (proje: NotepadApp.Tests)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>NotepadApp.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\NotepadApp\Models\Note.cs" Link="Linked\Note.cs" />
+    <Compile Include="..\NotepadApp\Storage\JsonNoteStore.cs" Link="Linked\JsonNoteStore.cs" />
+    <Compile Include="..\NotepadApp\Storage\NoteRepository.cs" Link="Linked\NoteRepository.cs" />
+    <Compile Include="..\NotepadApp\Storage\TextExporter.cs" Link="Linked\TextExporter.cs" />
+  </ItemGroup>
+
+</Project>
