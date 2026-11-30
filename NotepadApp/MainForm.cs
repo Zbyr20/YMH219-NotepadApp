@@ -39,7 +39,11 @@ namespace NotepadApp
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                MessageBox.Show("Notlar yüklenemedi:\n" + ex.Message, "Yükleme Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Notlar yüklenemedi:\n" + ex.Message +
+                    "\n\nEski notlarınızın üzerine yazılmaması için bu oturumda diske kayıt kapatıldı. " +
+                    "Yeni not eklerseniz Dosya > Yedekle ile başka bir dosyaya kaydedebilirsiniz.",
+                    "Yükleme Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SetStatus("Notlar yüklenemedi: diske kayıt kapalı (eski notları korumak için).");
             }
 
             lblFile.Text = "Dosya: " + _repo.StoragePath;
