@@ -33,6 +33,7 @@ Notlar şu dosyada saklanır: `%AppData%\YMH219-NotepadApp\notes.json`. **Dosya 
   - Dosya bozuksa (geçersiz JSON) → dosya **silinmez**, `notes.json.bozuk-<tarih>.bak` olarak yedeklenir ve uyarı gösterilir.
   - Eksik alanlı kayıtlar (ör. elle düzenlenmiş dosya) güvenli değerlerle tamamlanır.
   - Okuma/yazma izni yoksa ya da disk hatası olursa mesaj kutusuyla bildirilir; uygulama çökmez.
+  - Kayıt dosyası açılışta **okunamazsa** (başka bir program kilitlemiş, izin yok) o oturumda diske kayıt **kapatılır**; böylece boş liste eski notların üzerine yazılmaz. Yeni notlar **Dosya → Yedekle** ile başka bir dosyaya kaydedilebilir.
   - Kayıt önce geçici dosyaya yazılır, sonra asıl dosyanın yerine konur; yazma yarıda kalırsa eski veriler bozulmaz.
 - Boş başlık engellenir; kaydedilmemiş değişiklik varken başka nota geçerken veya çıkarken **"Kaydedilsin mi?"** diye sorulur.
 - Durum çubuğunda son işlem, son kayıt saati ve dosya yolu gösterilir.
@@ -86,6 +87,16 @@ MainForm               → arayüz; dosya işlemlerini bilmez, yalnızca NoteRep
   }
 ]
 ```
+
+## Testler
+
+`NotepadApp.Tests` NuGet paketi kullanmayan küçük bir konsol projesidir. `Note` ve `Storage/` sınıfları WinForms'a bağlı olmadığı için doğrudan bu projeye bağlanır (`<Compile Include … Link>`); testler Windows olmadan da çalışır:
+
+```
+dotnet run --project NotepadApp.Tests
+```
+
+Kapsanan konular: JSON gidiş-dönüş (Türkçe karakterler kaçışsız), bozuk dosyanın yedeklenmesi, eksik alanların onarılması, ekleme/güncelleme/silme ve doğrulama, arama/kategori/sıralama, .txt dışa aktarma ve **açılışta okunamayan dosyanın üzerine yazılmaması** (dosya kilitliyken uçtan uca test dahil).
 
 ## Ekran Görüntüleri
 
